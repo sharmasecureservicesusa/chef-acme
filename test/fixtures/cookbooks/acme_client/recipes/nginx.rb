@@ -3,7 +3,7 @@
 # Cookbook:: acme_client
 # Recipe:: nginx
 #
-# Copyright 2015-2018 Schuberg Philis
+# Copyright:: 2015-2021, Schuberg Philis
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -18,33 +18,30 @@
 # limitations under the License.
 #
 
-# Work around an NGINX issue on CentOS
-# https://github.com/chef-cookbooks/nginx/issues/441
-yum_package 'openssl' do
-  action :upgrade
-  only_if { platform_family?('rhel') }
-end
-
-if platform_family?('debian')
-  apt_update
-  apt_package 'apt-transport-https'
-end
-
 # Install a webserver
-include_recipe 'nginx'
+nginx_install 'nginx' do
+  source 'distro'
+end
+
+nginx_config 'nginx'
+
+nginx_service 'nginx' do
+  action :start
+end
 
 nginx_site 'test' do
+  cookbook cookbook_name
   template 'nginx-test.conf'
-
-  notifies :reload, 'service[nginx]', :immediately
 end
 
-directory node['nginx']['default_root'] do
-  owner 'root'
-  group 'root'
-  recursive true
+file '/etc/nginx/conf.http.d/list.conf' do
+  content <<-EOF
+# Include files
+include /etc/nginx/conf.http.d/default-site.conf;
+include /etc/nginx/conf.http.d/test.conf;
+EOF
 end
 
-cookbook_file "#{node['nginx']['default_root']}/index.html" do
-  source 'index.html'
+service 'nginx' do
+  action :restart
 end

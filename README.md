@@ -14,15 +14,16 @@ Starting with v4.0.0 of the acme cookbook the acme_ssl_certificate provider has 
 Attributes
 ----------
 
-| Attribute      | Description                                                                                                                                                                    | Default                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------       | --------------------------------------:          |
-| contact        | Contact information, default empty. Set to `mailto:your@email.com`                                                                                                             | []                                               |
-| dir            | ACME server endpoint, Set to `https://acme-staging-v02.api.letsencrypt.org/directory` if you want to use the Let's Encrypt staging environment and corresponding certificates. | `https://acme-v02.api.letsencrypt.org/directory` |
-| renew          | Days before the certificate expires at which the certificate will be renewed                                                                                                   | 30                                               |
-| source_ips     | IP addresses used by Let's Encrypt to verify the TLS certificates, it will change over time. This attribute is for firewall purposes. Allow these IPs for HTTP (tcp/80).       | ['66.133.109.36']                                |
-| private_key    | Private key content of registered account. Private keys identify the ACME client with the endpoint and are not transferable between staging and production endpoints.          | nil                                              |
-| key_size       | Default private key size used when resource property is not. Must be one out of: 2048, 3072, 4096.                                                                             | 2048                                             |
-
+| Attribute        | Description                                                                                                                                                                    | Default                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------       | --------------------------------------:          |
+| contact          | Contact information, default empty. Set to `mailto:your@email.com`                                                                                                             | []                                               |
+| dir              | ACME server endpoint, Set to `https://acme-staging-v02.api.letsencrypt.org/directory` if you want to use the Let's Encrypt staging environment and corresponding certificates. | `https://acme-v02.api.letsencrypt.org/directory` |
+| renew            | Days before the certificate expires at which the certificate will be renewed                                                                                                   | 3                                                |
+| private_key      | Private key content of registered account. Private keys identify the ACME client with the endpoint and are not transferable between staging and production endpoints.          | nil                                              |
+| private_key_file | Filename where private key will be saved. If this file exists, the contents take precedence over the value set in `private_key`.                                               | `/etc/acme/account_private_key.pem`              |
+| key_size         | Default private key size used when resource property is not. Must be one out of: 2048, 3072, 4096.                                                                             | 2048                                             |
+| gem_version      | The version of the acme-client gem to install.                                                                                                                                 |                                                  |
+| ec_curve         | The EC default curve to use, when requesting an EC certificate.                                                                                                                | prime256v1                                       |
 
 Recipes
 -------
@@ -38,6 +39,7 @@ acme_certificate 'test.example.com' do
   crt               '/etc/ssl/test.example.com.crt'
   key               '/etc/ssl/test.example.com.key'
   wwwroot           '/var/www'
+  profile           'tlsserver'
 end
 ```
 
@@ -57,32 +59,35 @@ A working example can be found in the included `acme_client` test cookbook.
 Providers
 ---------
 ### certificate
-| Property            | Type    | Default  | Description                                            |
-|  ---                |  ---    |  ---     |  ---                                                   |
-| `cn`                | string  | _name_   | The common name for the certificate                    |
-| `alt_names`         | array   | []       | The common name for the certificate                    |
-| `crt`               | string  | nil      | File path to place the certificate                     |
-| `key`               | string  | nil      | File path to place the private key                     |
-| `key_size`          | integer | 2048     | Private key size. Must be one out of: 2048, 3072, 4096 |
-| `owner`             | string  | root     | Owner of the created files                             |
-| `group`             | string  | root     | Group of the created files                             |
-| `wwwroot`           | string  | /var/www | Path to the wwwroot of the domain                      |
-| `ignore_failure`    | boolean | false    | Whether to continue chef run if issuance fails         |
-| `retries`           | integer | 0        | Number of times to catch exceptions and retry          |
-| `retry_delay`       | integer | 2        | Number of seconds to wait between retries              |
-| `endpoint`          | string  | nil      | The Let's Encrypt endpoint to use                      |
-| `contact`           | array   | []       | The contact to use                                     |
+| Property            | Type           | Default  | Description                                            |
+|  ---                |  ---           |  ---     |  ---                                                   |
+| `cn`                | string         | _name_   | The common name for the certificate                    |
+| `alt_names`         | array          | []       | The common name for the certificate                    |
+| `crt`               | string         | nil      | File path to place the certificate                     |
+| `key`               | string         | nil      | File path to place the private key                     |
+| `key_size`          | integer        | 2048     | Private key size. Must be one out of: 2048, 3072, 4096 |
+| `key_type`        | string         | rsa      | The type of the private key. Can be `rsa` or `ec`.       |
+| `ec_curve`        | string         | prime256v1 | The EC curve to use. Must be one of `prime256v1`, `secp384r1`, `secp521r1`. |
+| `owner`             | string,integer | root     | Owner of the created files                             |
+| `group`             | string,integer | root     | Group of the created files                             |
+| `wwwroot`           | string         | /var/www | Path to the wwwroot of the domain                      |
+| `ignore_failure`    | boolean        | false    | Whether to continue chef run if issuance fails         |
+| `retries`           | integer        | 0        | Number of times to catch exceptions and retry          |
+| `retry_delay`       | integer        | 2        | Number of seconds to wait between retries              |
+| `endpoint`          | string         | nil      | The Let's Encrypt endpoint to use                      |
+| `contact`           | array          | []       | The contact to use                                     |
+| `profile`           | string         | nil      | The Let's Encrypt profile name to use. Must be one of `classic`, `shortlived`, `tlsclient`, `tlsserver`. |
 
 ### selfsigned
-| Property         | Type    | Default  | Description                                            |
-|  ---             |  ---    |  ---     |  ---                                                   |
-| `cn`             | string  | _name_   | The common name for the certificate                    |
-| `crt`            | string  | nil      | File path to place the certificate                     |
-| `key`            | string  | nil      | File path to place the private key                     |
-| `key_size`       | integer | 2048     | Private key size. Must be one out of: 2048, 3072, 4096 |
-| `chain`          | string  | nil      | File path to place the certificate chain               |
-| `owner`          | string  | root     | Owner of the created files                             |
-| `group`          | string  | root     | Group of the created files                             |
+| Property         | Type           | Default  | Description                                            |
+|  ---             |  ---           |  ---     |  ---                                                   |
+| `cn`             | string         | _name_   | The common name for the certificate                    |
+| `crt`            | string         | nil      | File path to place the certificate                     |
+| `key`            | string         | nil      | File path to place the private key                     |
+| `key_size`       | integer        | 2048     | Private key size. Must be one out of: 2048, 3072, 4096 |
+| `chain`          | string         | nil      | File path to place the certificate chain               |
+| `owner`          | string,integer | root     | Owner of the created files                             |
+| `group`          | string,integer | root     | Group of the created files                             |
 
 Example
 -------
@@ -114,13 +119,68 @@ end
 
 # Get and auto-renew the certificate from Let's Encrypt
 acme_certificate "#{site}" do
-  crt               "/etc/httpd/ssl/#{site}.crt"
-  key               "/etc/httpd/ssl/#{site}.key"
-  wwwroot           "/var/www/#{site}/htdocs/"
-  notifies :restart, "service[apache2]"
+  crt                "/etc/httpd/ssl/#{site}.crt"
+  key                "/etc/httpd/ssl/#{site}.key"
+  wwwroot            "/var/www/#{site}/htdocs/"
+  profile            'tlsserver'
+  notifies :restart, 'service[apache2]'
   alt_names sans
 end
 ```
+
+DNS verification
+----------------
+
+Letsencrypt supports DNS validation. Depending on the setup there may be different ways to deploy an acme challenge to your infrastructure. If you want to use DSN validation, you have to provide two block arguments to the `acme_certificate` resource.
+
+Implement 2 methods in a library in your cookbook, each returning a `Proc` object. The following example uses a HTTP API to provide challenges to the DNS infrastructure.
+
+```ruby
+# my_cookbook/libraries/acme_dns.rb
+
+class Chef
+  class Recipe
+    def install_dns_challenge(apitoken)
+      Proc.new do |authorization, new_resource|
+        # use DNS authorization
+        authz = authorization.dns
+        fqdn = authorization.identifier['value']
+        r = Net::HTTP.post(URI("https://my_awesome_dns_api/#{fqdn}"), authz.record_content, {'Authorization' => "Token #{apitoken}"})
+        if r.code != '200'
+          fail "DNS API does not want to install Challenge for #{fqdn}"
+        else
+          # do some validation that the challenge has propagated to the infrastructure
+        end
+        # it is important that the authz and fqdn is passed back, so it can be passed to the remove_dns_challenge method
+        [authz, fqdn]
+      end
+    end
+    def remove_dns_challenge(apitoken)
+      Proc.new do |authz, fqdn|
+        uri = URI("https://my_awesome_dns_api/#{fqdn}")
+        Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme=='https') do |http|
+          http.delete(uri, {'Authorization' => "Token #{apitoken}"})
+        end
+      end
+    end
+  end
+end
+```
+
+Use it in your recipe the following way:
+
+```ruby
+apitoken = chef_vault_item(vault, item)['dns_api_token']
+acme_certificate node['fqdn'] do
+  key '/path/to/key'
+  crt '/path/to/crt'
+  profile 'tlsserver'
+  install_authz_block install_dns_challenge(apitoken)
+  remove_authz_block remove_dns_challenge(apitoken)
+end
+```
+
+
 
 Testing
 -------

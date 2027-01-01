@@ -3,6 +3,62 @@ ACME Cookbook Changelog
 
 This file is used to list changes made in each version of the acme cookbook.
 
+4.2.2
+----------
+- stanhu - Allow nil profiles by default
+- thoutenbos - Remove obsolete source_ips
+- thoutenbos - Update test kitchen for profiles
+- thoutenbos - Update README
+
+4.2.1
+----------
+- stanhu - Fix default profile name
+
+4.2.0
+----------
+- stanhu - Add support for short-lived IP certificates
+- thoutenbos - Update test kitchen
+- thoutenbos - Upgrade acme-client gem to v2.0.30
+
+4.1.8
+----------
+- thoutenbos - Update Test Kitchen
+- thoutenbos - Upgrade acme-client gem to v2.0.24
+- hristiy4n - Add support for ECC keys
+
+4.1.7
+----------
+- seansith - Upgrade acme-client gem to v2.0.15
+- stanhu - Make SAN entries support IP addresses
+
+4.1.6
+----------
+- ramereth - Allow `Integer` for `owner` and `group` properties
+- bugoff - Add processing as a valid authz status
+- thoutenbos - Update Test Kitchen
+- thoutenbos - Upgrade acme-client gem to v2.0.13
+
+4.1.5
+----------
+- twk3 - make private key file location configurable
+- thoutenbos - Upgrade acme-client gem to v2.0.9
+
+4.1.4
+----------
+- detjensrobert - Chef 17 Compatibility
+  - Enable `unified_mode` for all resources
+  - Cookstyle fixes
+  - Update test infra to use InSpec instead of legacy ServerSpec
+  - Update test cookbook to use latest cookbooks / resources
+  - Use standard location for Kitchen files according to [upstream](https://kitchen.ci/docs/getting-started/kitchen-yml/)
+  - Update `acme_client` gem to Ruby 3-compliant version
+
+4.1.3
+-----
+- essjayhch - Improve authz failure logging
+- redream - Typo fix
+- schrd - Add DNS validation support
+
 4.1.2
 -----
 - zedtux - upgrade acme-client version to 2.0.6
